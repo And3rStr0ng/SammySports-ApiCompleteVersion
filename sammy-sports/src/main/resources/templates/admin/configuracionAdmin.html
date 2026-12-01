@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Sammy Sports</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/configuracionAdmin.css">
+    <script src="js/configuracionAdmin.js" defer></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/guard.js" data-require="admin"></script>
+    <link rel="stylesheet" href="css/irTienda.css">
+</head>
+<body>
+
+    <!-- Botón para abrir el menú en celulares -->
+    <button class="menu-movil" id="abrirMenu" aria-label="Abrir menú">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Menú lateral -->
+    <aside class="sidebar" id="sidebar">
+        <div class="perfil-menu">
+            <img src="../img/imagen-fondo.jpg" alt="Administrador">
+            <h3>Administrador</h3>
+            <small>Sammy Sports Management</small>
+        </div>
+
+        <div class="marca">
+            <h2>SAMMY<br>SPORTS</h2>
+            <small>Panel Administrativo</small>
+        </div>
+
+        <nav>
+            <a href="panelControl.html"><i class="bi bi-grid-1x2"></i> Panel de Control</a>
+            <a href="Inventario.html"><i class="bi bi-archive"></i> Inventario</a>
+            <a href="catalogoAdmin.html"><i class="bi bi-diagram-3"></i> Catálogo</a>
+            <a href="Pedidos.html"><i class="bi bi-receipt"></i> Pedidos</a>
+            <a href="personalAdmin.html"><i class="bi bi-people"></i> Personal</a>
+            <a href="reportesAdmin.html"><i class="bi bi-cash-stack"></i> Reportes</a>
+        </nav>
+
+        <div class="menu-final">
+            <a href="../index.html" class="ir-tienda" data-ir-tienda title="Ver la tienda como la ven los clientes (sigues con sesión de administrador)">
+                <i class="bi bi-shop"></i>
+                <span>Ir a la tienda</span>
+            </a>
+
+            <a href="configuracionAdmin.html" class="activo" aria-current="page">
+                <i class="bi bi-gear-fill"></i> Configuración
+            </a>
+            <a href="../inicioSesion.html" data-logout><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a>
+        </div>
+    </aside>
+
+    <main class="contenido">
+        <header class="encabezado">
+            <div>
+                <h1>Configuración del Sistema</h1>
+                <p>Gestiona tus preferencias de cuenta y ajustes generales.</p>
+            </div>
+
+            <div class="botones">
+                <button type="button" id="cancelar">Cancelar</button>
+                <button type="submit" form="formConfiguracion" id="guardar">
+                    Guardar Cambios
+                </button>
+            </div>
+        </header>
+
+        <form id="formConfiguracion">
+
+            <div class="fila-superior">
+
+                <!-- Perfil -->
+                <section class="tarjeta">
+                    <h2><i class="bi bi-person-circle azul"></i> Perfil del Administrador</h2>
+
+                    <div class="perfil-contenido">
+                        <div class="foto-perfil">
+                            <img id="fotoVista" src="../img/imagen-fondo.jpg" alt="Foto del administrador">
+                            <label for="fotoArchivo">Cambiar Foto</label>
+                            <input type="file" id="fotoArchivo" accept="image/*" hidden>
+                        </div>
+
+                        <div class="campos-perfil">
+                            <div class="dos-columnas">
+                                <div>
+                                    <label for="nombre">Nombre Completo</label>
+                                    <input id="nombre" type="text" value="Sammy Admin" required>
+                                </div>
+
+                                <div>
+                                    <label for="telefono">Teléfono</label>
+                                    <input id="telefono" type="tel" value="+57 300 123 4567">
+                                </div>
+                            </div>
+
+                            <label for="correo">Correo Electrónico</label>
+                            <input id="correo" type="email" value="admin@sammysports.com" required>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Seguridad -->
+                <section class="tarjeta">
+                    <h2><i class="bi bi-shield-lock naranja"></i> Seguridad</h2>
+
+                    <label for="actual">Contraseña Actual</label>
+                    <input type="password" id="actual" autocomplete="current-password"
+                           placeholder="Contraseña actual">
+
+                    <label for="nueva">Nueva Contraseña</label>
+                    <input type="password" id="nueva" autocomplete="new-password"
+                           placeholder="Nueva contraseña">
+
+                    <div class="opcion-2fa">
+                        <div>
+                            <strong>Autenticación 2FA</strong>
+                            <small>Recomendado · Demostración visual</small>
+                        </div>
+                        <input type="checkbox" id="dosFactores" checked
+                               aria-label="Autenticación 2FA de demostración">
+                    </div>
+                </section>
+            </div>
+
+            <div class="fila-inferior">
+
+                <!-- Preferencias -->
+                <section class="tarjeta">
+                    <h2><i class="bi bi-sliders azul"></i> Preferencias</h2>
+
+                    <div class="dos-columnas">
+                        <div>
+                            <label for="idioma">Idioma</label>
+                            <select id="idioma">
+                                <option>Español</option>
+                                <option>Inglés</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="moneda">Moneda Base</label>
+                            <select id="moneda">
+                                <option>COP ($)</option>
+                                <option>USD ($)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label>Notificaciones (Email)</label>
+
+                    <div class="opciones">
+                        <label><input type="checkbox" id="stock" checked> Alertas de Stock Bajo</label>
+                        <label><input type="checkbox" id="pedidos" checked> Nuevos Pedidos Entrantes</label>
+                        <label><input type="checkbox" id="resumen"> Resumen Semanal de Ventas</label>
+                    </div>
+                </section>
+
+                <!-- Empresa -->
+                <section class="tarjeta">
+                    <h2><i class="bi bi-building naranja"></i> Info Empresa</h2>
+
+                    <label for="nit">NIT / ID Fiscal</label>
+                    <input type="text" id="nit" value="900.123.456-7">
+
+                    <label for="representante">Representante Legal</label>
+                    <input type="text" id="representante" value="Samuel Deportes">
+
+                    <label for="direccion">Dirección Principal</label>
+                    <textarea id="direccion" rows="3">Av. Deportiva #45-67, Zona Industrial
+Bogotá, Colombia</textarea>
+                </section>
+            </div>
+
+        </form>
+
+        <p id="mensaje" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="../js/admin-session.js"></script>
+    <script src="js/irTienda.js"></script>
+</body>
+</html>

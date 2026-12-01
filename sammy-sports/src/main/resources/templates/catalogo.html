@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo | Sammy Sports</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sammy.css">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg sticky-top py-3">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">SAMMY SPORTS</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu"
+        aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav mx-lg-auto mb-3 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+          <li class="nav-item"><a class="nav-link active" href="catalogo.html" aria-current="page">Catálogo</a></li>
+          <li class="nav-item"><a class="nav-link" href="cotizacion.html">Cotizaciones</a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#contacto">Contacto</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <a href="cotizacion.html" class="btn btn-sammy-outline position-relative" aria-label="Ver cotización"><i
+              class="bi bi-cart3"></i><span class="badge rounded-pill bg-primary position-absolute top-0 start-100 translate-middle d-none" data-cart-count aria-label="Artículos en la cotización">0</span></a>
+          <a href="admin/panelControl.html" class="btn btn-sammy-admin d-none" data-auth="admin"><i class="bi bi-shield-lock me-1"></i>Volver al panel</a>
+        <a href="inicioSesion.html" class="btn btn-sammy" data-auth="guest"><i class="bi bi-person me-1"></i>Iniciar sesión</a>
+        <div class="d-none" data-auth="user"><div class="d-flex align-items-center gap-2"><span class="small text-secondary"><i class="bi bi-person-circle me-1"></i><span data-user-name></span></span><button type="button" class="btn btn-sammy-outline btn-sm" data-logout>Salir</button></div></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-4">
+    <div class="hero-banner p-4 p-md-5 mb-4">
+      <img src="img/catalogo/baner.jpg" alt="" loading="lazy">
+      <div class="content col-lg-6">
+        <h1 class="display-5 fw-bold mb-3">Domina el juego.</h1>
+        <p class="mb-4">Nueva colección de uniformes de alto rendimiento: diseñados para la velocidad, construidos para
+          durar.</p>
+        <a href="#productos" class="btn btn-light fw-semibold px-4">Ver colección</a>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-3 col-xl-2">
+        <button class="btn btn-sammy-outline w-100 d-lg-none mb-3" data-bs-toggle="collapse" data-bs-target="#filtros"
+          aria-expanded="false" aria-controls="filtros"><i class="bi bi-funnel me-1"></i>Filtros</button>
+        <aside class="collapse d-lg-block" id="filtros">
+          <div class="filter-box">
+            <h2 class="h6 fw-bold border-bottom pb-2 mb-3">Categorías</h2>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="f1" data-categoria="futbol" checked><label
+                class="form-check-label small" for="f1">Fútbol</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="f2" data-categoria="baloncesto"><label
+                class="form-check-label small" for="f2">Baloncesto</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="f3" data-categoria="voleibol"><label
+                class="form-check-label small" for="f3">Voleibol</label></div>
+            <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="f4" data-categoria="escolares"><label
+                class="form-check-label small" for="f4">Uniformes escolares</label></div>
+          </div>
+        </aside>
+      </div>
+      <section class="col-lg-9 col-xl-10" id="productos">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+          <h2 class="page-title h4 mb-0">Uniformes de fútbol</h2>
+          <div class="d-flex gap-2">
+            <input type="search" id="buscador" class="form-control" placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar productos">
+          </div>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4" id="grid-productos">
+          <!-- Las tarjetas de producto las dibuja js/catalogo.js desde GET /api/products -->
+          <div class="col" data-categoria="todas">
+            <div class="card card-hover h-100 shadow-sm">
+              <img src="img/futbol/imagen.jpg" class="card-img-top p-3" alt="Diseña tu uniforme a medida" loading="lazy">
+              <div class="card-body d-flex flex-column">
+                <h3 class="h6 fw-bold mb-1">¿Tienes una idea distinta?</h3>
+                <p class="small text-secondary mb-auto">Escribenos y hagamos tu uniforme soñado realidad</p>
+                <div class="d-flex gap-2">
+                  <a href="https://wa.me/573133457612" class="btn btn-sammy px-4 py-2" target="_blank" rel="noopener"><i
+                      class="bi bi-whatsapp me-2"></i>Enviar mensaje</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="footer-sammy py-4 mt-auto">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+      <p class="mb-0 text-secondary">© 2026 Sammy Sports. Todos los derechos reservados.</p>
+      <ul class="list-inline mb-0 text-center">
+        <li class="list-inline-item"><a href="#">Política de privacidad</a></li>
+        <li class="list-inline-item"><a href="#">Términos de servicio</a></li>
+        <li class="list-inline-item"><a href="#">Pedidos al por mayor</a></li>
+        <li class="list-inline-item"><a href="#">Ubicación</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/common.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
+
+</html>

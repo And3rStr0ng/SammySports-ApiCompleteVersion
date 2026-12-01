@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu cotización | Sammy Sports</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sammy.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">SAMMY SPORTS</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav mx-lg-auto mb-3 mb-lg-0"><li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li><li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li><li class="nav-item"><a class="nav-link active" href="cotizacion.html" aria-current="page">Cotizaciones</a></li><li class="nav-item"><a class="nav-link" href="index.html#contacto">Contacto</a></li></ul>
+      <div class="d-flex align-items-center gap-2">
+        <a href="cotizacion.html" class="btn btn-sammy-outline position-relative" aria-label="Ver cotización"><i class="bi bi-cart3"></i><span class="badge rounded-pill bg-primary position-absolute top-0 start-100 translate-middle d-none" data-cart-count aria-label="Artículos en la cotización">0</span></a>
+        <a href="admin/panelControl.html" class="btn btn-sammy-admin d-none" data-auth="admin"><i class="bi bi-shield-lock me-1"></i>Volver al panel</a>
+        <a href="inicioSesion.html" class="btn btn-sammy" data-auth="guest"><i class="bi bi-person me-1"></i>Iniciar sesión</a>
+        <div class="d-none" data-auth="user"><div class="d-flex align-items-center gap-2"><span class="small text-secondary"><i class="bi bi-person-circle me-1"></i><span data-user-name></span></span><button type="button" class="btn btn-sammy-outline btn-sm" data-logout>Salir</button></div></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main class="container my-4 my-lg-5">
+  <h1 class="page-title h2 mb-1">Tu cotización</h1>
+  <p class="text-secondary mb-4">Revisa los artículos y déjanos tus datos para enviarte la cotización.</p>
+  <div id="cotizacion-exito" class="alert alert-success d-none" role="status"></div>
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-7"><div class="d-flex flex-column gap-3" id="lista-cotizacion">
+      </div>
+      <div id="cotizacion-vacia" class="text-center py-5 d-none"><p class="text-secondary mb-3">Tu cotización está vacía.</p><a href="catalogo.html" class="btn btn-sammy">Ver catálogo</a></div></div>
+    <div class="col-lg-5"><div class="card p-4 shadow-sm">
+      <h2 class="h5 fw-bold mb-4">Información de contacto</h2>
+      <form id="form-cotizacion" novalidate>
+        <div id="cotizacion-alert" class="alert d-none" role="alert"></div>
+        <div class="mb-3"><label for="n" class="form-label small fw-semibold">Nombre</label><input id="n" class="form-control" placeholder="Ej: Ana García" autocomplete="name" required><div class="invalid-feedback">Escribe tu nombre.</div></div>
+        <div class="mb-3"><label for="w" class="form-label small fw-semibold">WhatsApp</label>
+          <div class="input-group has-validation"><span class="input-group-text"><i class="bi bi-whatsapp"></i></span><input id="w" type="tel" class="form-control" placeholder="+57 300 000 0000" autocomplete="tel" required><div class="invalid-feedback">Escribe un número válido (10 dígitos, con o sin +57).</div></div></div>
+        <div class="mb-3"><label for="c" class="form-label small fw-semibold">Correo (opcional)</label><input id="c" type="email" class="form-control" placeholder="tu@correo.com" autocomplete="email"><div class="invalid-feedback">Escribe un correo válido.</div></div>
+        <div class="mb-3"><label for="nt" class="form-label small fw-semibold">Notas adicionales</label><textarea id="nt" class="form-control" rows="3" placeholder="Colores del equipo, tallas especiales..."></textarea></div>
+        <div class="form-check mb-4"><input class="form-check-input" type="checkbox" id="terms" required><label class="form-check-label small text-secondary" for="terms">Acepto la política de privacidad y ser contactado por WhatsApp.</label><div class="invalid-feedback">Debes aceptar para poder enviar la cotización.</div></div>
+        <button type="submit" id="btn-enviar" class="btn btn-sammy w-100 py-2"><i class="bi bi-send me-2"></i>Enviar cotización</button>
+      </form>
+    </div></div>
+  </div>
+</main>
+<footer class="footer-sammy py-4 mt-auto">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+    <p class="mb-0 text-secondary">© 2026 Sammy Sports. Todos los derechos reservados.</p>
+    <ul class="list-inline mb-0 text-center">
+      <li class="list-inline-item"><a href="#">Política de privacidad</a></li>
+      <li class="list-inline-item"><a href="#">Términos de servicio</a></li>
+      <li class="list-inline-item"><a href="#">Pedidos al por mayor</a></li>
+      <li class="list-inline-item"><a href="#">Ubicación</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/common.js"></script>
+<script src="js/cotizacion.js"></script>
+</body>
+</html>

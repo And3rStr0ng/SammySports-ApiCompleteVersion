@@ -1,0 +1,59 @@
+/* Botón "Ir a la tienda" del panel admin (compartido por todas las pantallas del admin).
+   Se carga DESPUÉS del css de cada pantalla, por eso usa .sidebar a.ir-tienda para ganar especificidad. */
+.sidebar a.ir-tienda,
+a.ir-tienda {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0 0 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #ff7a3d;
+    background: linear-gradient(135deg, #df4300, #ff6a2b);
+    color: #fff;
+    font-weight: 600;
+    font-size: 12.5px;
+    line-height: 1.2;
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(223, 67, 0, .3);
+    transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+/* Menús laterales de altura fija: si la pantalla es baja, se puede desplazar
+   y "Cerrar Sesión" siempre queda alcanzable */
+.sidebar { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
+
+.sidebar a.ir-tienda:hover,
+.sidebar a.ir-tienda:focus-visible,
+a.ir-tienda:hover,
+a.ir-tienda:focus-visible {
+    color: #fff;
+    background: linear-gradient(135deg, #df4300, #ff6a2b);
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(223, 67, 0, .45);
+}
+
+.sidebar a.ir-tienda:active { transform: translateY(0); }
+.sidebar a.ir-tienda i,
+a.ir-tienda i { font-size: 13px; width: auto; margin: 0; }
+
+/* Mientras se verifica la sesión */
+a.ir-tienda[aria-busy="true"] { opacity: .7; pointer-events: none; }
+
+/* Variante para la barra superior (nav): compacta, al lado de la campana de notificaciones */
+a.ir-tienda.ir-tienda-nav {
+    width: auto;
+    margin: 0;
+    padding: 7px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(223, 67, 0, .3);
+}
+/* En celulares queda solo el icono para no apretar la barra */
+@media (max-width: 575.98px) {
+    a.ir-tienda.ir-tienda-nav span { display: none; }
+    a.ir-tienda.ir-tienda-nav { padding: 8px 10px; }
+}

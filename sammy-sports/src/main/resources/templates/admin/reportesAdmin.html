@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sammy Sports - Reportes y Finanzas</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- CSS compartido (menú lateral y encabezado) -->
+    <link rel="stylesheet" href="css/inventario.css">
+    <!-- CSS propio de reportes -->
+    <link rel="stylesheet" href="css/reportesAdmin.css">
+    <script src="js/reportesAdmin.js" defer></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/guard.js" data-require="admin"></script>
+    <link rel="stylesheet" href="css/irTienda.css">
+</head>
+
+<body>
+
+    <button class="menu-movil" id="abrirMenu" aria-label="Abrir menú">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Menú lateral -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-profile">
+            <img src="../img/imagen-fondo.jpg" alt="Administrador">
+            <h3>Administrador</h3>
+            <small>Sammy Sports Management</small>
+        </div>
+
+        <div class="sidebar-brand">
+            <h2>SAMMY<br>SPORTS</h2>
+            <small>Panel Administrativo</small>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="panelControl.html">
+                <i class="bi bi-grid-1x2"></i>
+                Panel de Control
+            </a>
+
+            <a href="Inventario.html">
+                <i class="bi bi-archive"></i>
+                Inventario
+            </a>
+
+            <a href="catalogoAdmin.html">
+                <i class="bi bi-diagram-3"></i>
+                Catálogo
+            </a>
+
+            <a href="Pedidos.html">
+                <i class="bi bi-receipt"></i>
+                Pedidos
+            </a>
+
+            <a href="personalAdmin.html">
+                <i class="bi bi-people"></i>
+                Personal
+            </a>
+
+            <a href="reportesAdmin.html" class="active" aria-current="page">
+                <i class="bi bi-cash-stack"></i>
+                Reportes
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="../index.html" class="ir-tienda" data-ir-tienda title="Ver la tienda como la ven los clientes (sigues con sesión de administrador)">
+                <i class="bi bi-shop"></i>
+                <span>Ir a la tienda</span>
+            </a>
+
+            <a href="configuracionAdmin.html">
+                <i class="bi bi-gear-fill"></i>
+                Configuración
+            </a>
+
+            <a href="../inicioSesion.html" data-logout>
+                <i class="bi bi-box-arrow-right"></i>
+                Cerrar Sesión
+            </a>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="contenido">
+
+        <header class="encabezado">
+            <div>
+                <h1>Reportes y Finanzas</h1>
+                <p>Resumen Financiero y Analítica del T3</p>
+            </div>
+
+            <div class="rep-botones">
+                <button type="button" id="exportar" class="rep-btn rep-btn-claro">
+                    <i class="bi bi-download"></i> Exportar CSV
+                </button>
+                <button type="button" id="imprimir" class="rep-btn rep-btn-azul">
+                    <i class="bi bi-printer-fill"></i> Imprimir Reporte
+                </button>
+                <button type="button" id="cierreCaja" class="rep-btn rep-btn-azul">
+                    <i class="bi bi-cash-coin"></i> Cierre de Caja
+                </button>
+            </div>
+        </header>
+
+        <!-- Indicadores -->
+        <section class="rep-kpis">
+            <article class="rep-card">
+                <div class="rep-kpi-top">
+                    <h2>Ingresos Cobrados</h2>
+                    <i class="bi bi-graph-up-arrow rep-azul"></i>
+                </div>
+                <strong class="rep-kpi-valor rep-azul" id="kpiIngresos">$0</strong>
+                <small id="kpiIngresosNota">Pagos registrados en el periodo</small>
+            </article>
+
+            <article class="rep-card">
+                <div class="rep-kpi-top">
+                    <h2>Ganancias</h2>
+                    <i class="bi bi-bank"></i>
+                </div>
+                <strong class="rep-kpi-valor" id="kpiGanancias">$0</strong>
+                <small id="kpiGananciasNota">Ingresos menos gastos</small>
+            </article>
+
+            <article class="rep-card">
+                <div class="rep-kpi-top">
+                    <h2>Gastos Totales</h2>
+                    <i class="bi bi-graph-down-arrow rep-rojo"></i>
+                </div>
+                <strong class="rep-kpi-valor" id="kpiGastos">$0</strong>
+                <small id="kpiGastosNota">Operativos + nómina + insumos consumidos</small>
+            </article>
+        </section>
+
+        <div class="rep-layout">
+
+            <!-- Gráfica -->
+            <section class="rep-card">
+                <div class="rep-card-head">
+                    <h2>Ventas vs Gastos Mensuales</h2>
+                    <select id="periodo" class="rep-chip rep-select" aria-label="Periodo del reporte">
+                        <option value="3">Últimos 3 meses</option>
+                        <option value="6" selected>Últimos 6 meses</option>
+                        <option value="12">Últimos 12 meses</option>
+                    </select>
+                </div>
+
+                <div class="rep-grafica" id="grafica" role="img"
+                     aria-label="Gráfica de barras de ingresos y gastos por mes"></div>
+
+                <div class="rep-leyenda">
+                    <span><i class="rep-punto rep-punto-ing"></i> Ingresos</span>
+                    <span><i class="rep-punto rep-punto-gas"></i> Gastos</span>
+                </div>
+            </section>
+
+            <div class="rep-col">
+
+                <!-- Otros gastos -->
+                <section class="rep-card">
+                    <div class="rep-card-head">
+                        <h2>Otros Gastos Operativos</h2>
+                        <button type="button" id="nuevoGasto" class="rep-btn rep-btn-azul rep-btn-chico"><i class="bi bi-plus-lg"></i> Registrar gasto</button>
+                    </div>
+                    <ul class="rep-gastos" id="listaGastos"></ul>
+                    <a href="#" class="rep-enlace" id="verGastos">Ver Todos los Gastos <i class="bi bi-arrow-right"></i></a>
+                </section>
+                <!-- Insumos consumidos -->
+                <section class="rep-card">
+                    <h2>Insumos Consumidos</h2>
+                    <ul class="rep-gastos" id="listaInsumos"></ul>
+                    <a href="ConsumoMateriales.html" class="rep-enlace">Registrar consumo <i class="bi bi-arrow-right"></i></a>
+                </section>
+
+                <!-- Reportes generados -->
+                <section class="rep-card">
+                    <div class="rep-card-head">
+                        <h2>Descargas (CSV)</h2>
+                        <i class="bi bi-funnel rep-azul"></i>
+                    </div>
+
+                    <table class="rep-tabla">
+                        <thead>
+                            <tr>
+                                <th>Documento</th>
+                                <th class="rep-der">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaReportes"></tbody>
+                    </table>
+                </section>
+
+            </div>
+        </div>
+
+        <dialog id="dlgGasto" class="rep-dialogo">
+            <form id="formGasto" method="dialog">
+                <h2>Registrar gasto operativo</h2>
+                <label for="gConcepto">Concepto</label>
+                <input id="gConcepto" type="text" maxlength="150" placeholder="ej., Reparación de máquina fileteadora" required>
+                <div class="rep-dialogo-fila">
+                    <div>
+                        <label for="gCategoria">Categoría</label>
+                        <select id="gCategoria" required></select>
+                    </div>
+                    <div>
+                        <label for="gMonto">Monto (COP)</label>
+                        <input id="gMonto" type="number" min="1" step="1" placeholder="50000" required>
+                    </div>
+                </div>
+                <label for="gFecha">Fecha</label>
+                <input id="gFecha" type="date" required>
+                <p id="gError" class="rep-dialogo-error" role="alert" hidden></p>
+                <div class="rep-dialogo-botones">
+                    <button type="button" id="gCancelar" class="rep-btn rep-btn-claro">Cancelar</button>
+                    <button type="submit" id="gGuardar" class="rep-btn rep-btn-azul">Guardar gasto</button>
+                </div>
+            </form>
+        </dialog>
+        <p id="mensaje" class="mensaje" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="../js/admin-session.js"></script>
+    <script src="js/irTienda.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+target/
+.settings/
+.classpath
+.project
+.idea/
+*.iml
+*.log
+HELP.md
+.DS_Store
+
+# Fotos subidas desde el panel (se respaldan aparte)
+uploads/
