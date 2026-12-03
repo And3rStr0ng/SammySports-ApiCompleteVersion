@@ -27,4 +27,8 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
     Optional<Material> buscarPorCodigo(@Param("codigo") String codigo);
 
     boolean existsByCodigo(String codigo);
+
+    /** Todos los códigos, incluso de insumos ocultos (eliminados): sirve para no repetir nunca un SKU. */
+    @Query("select m.codigo from Material m")
+    List<String> todosLosCodigos();
 }

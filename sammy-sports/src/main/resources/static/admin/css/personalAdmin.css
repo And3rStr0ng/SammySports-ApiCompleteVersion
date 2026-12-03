@@ -478,3 +478,64 @@ td {
         grid-template-columns: 1fr;
     }
 }
+
+/* Alta de trabajadores y registro de producción */
+.bloque-ancho {
+    grid-column: 1 / -1;
+}
+
+.fila-doble {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.fila-doble > div {
+    min-width: 0;
+}
+
+.caja label small {
+    font-weight: normal;
+    color: #6b7690;
+}
+
+.btn-caja {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px;
+    background: #0046d5;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.btn-caja:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.nota-caja {
+    margin: 14px 0 0;
+}
+
+.caja input.campo-error,
+.caja select.campo-error {
+    border-color: #c62828;
+    background: #fff5f5;
+}
+
+.btn-baja {
+    background: transparent;
+    border: none;
+    color: #b3261e;
+    font-size: 18px;
+    margin-left: 4px;
+}
+
+@media (max-width: 750px) {
+    .fila-doble {
+        grid-template-columns: 1fr;
+    }
+}

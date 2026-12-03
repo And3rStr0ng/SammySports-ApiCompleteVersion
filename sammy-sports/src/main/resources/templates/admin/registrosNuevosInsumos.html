@@ -130,7 +130,13 @@
             <option value="Hilo">Hilo</option>
             <option value="Herrajes">Herrajes</option>
             <option value="Estampación">Estampación</option>
+            <option value="__nueva__">+ Agregar otra categoría…</option>
           </select>
+          <div id="nuevaCategoria" class="nueva-categoria oculto">
+            <input id="nuevaCategoriaNombre" type="text" maxlength="100" placeholder="Nombre de la nueva categoría" autocomplete="off" />
+            <button type="button" id="btnGuardarCategoria" class="btn-mini">Agregar</button>
+            <button type="button" id="btnCancelarCategoria" class="btn-mini btn-mini-claro">Cancelar</button>
+          </div>
         </div>
 
         <div class="form-group">

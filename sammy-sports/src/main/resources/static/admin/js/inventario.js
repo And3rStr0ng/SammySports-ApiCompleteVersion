@@ -131,7 +131,41 @@ document.getElementById("registrar").addEventListener("click", () => {
 });
 
 document.getElementById("exportar").addEventListener("click", () => {
-    mensaje.textContent = "La exportación a PDF se implementará en la siguiente etapa.";
+    const datos = obtenerFiltrados();
+    if (datos.length === 0) {
+        mensaje.textContent = "No hay insumos para exportar con el filtro actual.";
+        return;
+    }
+    const dinero = window.SammyExport.dinero;
+    const criticos = datos.filter(i => i.estado === "Crítico").length;
+    const valor = datos.reduce((t, i) => t + i.cantidad * i.costo, 0);
+    const filtros = [];
+    if (busqueda.value.trim()) filtros.push('búsqueda "' + busqueda.value.trim() + '"');
+    if (estado.value !== "todos") filtros.push("estado " + estado.value);
+
+    window.SammyExport.pdf({
+        archivo: "inventario_sammy_sports_" + window.SammyExport.fechaArchivo() + ".pdf",
+        titulo: "Inventario de insumos",
+        subtitulo: filtros.length ? "Filtro: " + filtros.join(", ") : "Inventario completo",
+        horizontal: true,
+        secciones: [
+            {
+                titulo: "Resumen",
+                resumen: [
+                    ["Insumos incluidos", String(datos.length)],
+                    ["Con stock crítico", String(criticos)],
+                    ["Valor estimado del inventario", dinero(valor)]
+                ]
+            },
+            {
+                titulo: "Detalle",
+                columnas: ["Código", "Insumo", "Categoría", "Proveedor", "Cantidad", "Unidad", "Costo unitario", "Valor", "Estado"],
+                filas: datos.map(i => [i.codigo, i.nombre, i.categoria, i.proveedor, String(i.cantidad), i.unidad,
+                    dinero(i.costo), dinero(i.cantidad * i.costo), i.estado])
+            }
+        ]
+    });
+    mensaje.textContent = "PDF del inventario generado (" + datos.length + " insumos).";
 });
 
 if (abrirMenuBtn && sidebar) {

@@ -3,6 +3,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const skuInput = document.getElementById("sku");
   const nombreInput = document.getElementById("nombre");
   const categoriaInput = document.getElementById("categoria");
+  const cajaNuevaCategoria = document.getElementById("nuevaCategoria");
+  const nuevaCategoriaNombre = document.getElementById("nuevaCategoriaNombre");
+  const btnGuardarCategoria = document.getElementById("btnGuardarCategoria");
+  const btnCancelarCategoria = document.getElementById("btnCancelarCategoria");
+  const OPCION_NUEVA = "__nueva__";
   const proveedorInput = document.getElementById("proveedor");
   const stockInput = document.getElementById("stock");
   const unidadInput = document.getElementById("unidad");
@@ -43,15 +48,21 @@ document.addEventListener("DOMContentLoaded", () => {
     generarSiguienteSKU();
   }
 
-  // Sugiere el siguiente INS-### libre (el servidor valida que no se repita)
-  function generarSiguienteSKU() {
+  // El siguiente INS-### lo calcula el servidor (cuenta también los insumos eliminados,
+  // cuyo código sigue guardado y no debe repetirse). Si falla, se estima en el navegador.
+  async function generarSiguienteSKU() {
     if (!skuInput) return;
-    let max = 0;
-    insumos.forEach((i) => {
-      const m = /^INS-(\d+)$/.exec(i.sku || "");
-      if (m) max = Math.max(max, Number(m[1]));
-    });
-    skuInput.value = `INS-${String(Math.max(max, insumos.length) + 1).padStart(3, "0")}`;
+    try {
+      const r = await window.SammyAPI.http("GET", "/admin/insumos/siguiente-sku");
+      skuInput.value = r.sku;
+    } catch (e) {
+      let max = 0;
+      insumos.forEach((i) => {
+        const m = /^INS-(\d+)$/.exec(i.sku || "");
+        if (m) max = Math.max(max, Number(m[1]));
+      });
+      skuInput.value = `INS-${String(max + 1).padStart(3, "0")}`;
+    }
   }
 
   function mostrarMensaje(texto, tipo, autoOcultar = true) {
@@ -67,6 +78,96 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  /* ---------- Categorías: lista desde MySQL + alta de nuevas ---------- */
+
+  function pintarCategorias(nombres, seleccionar) {
+    if (!categoriaInput) return;
+    const previa = seleccionar || (categoriaInput.value !== OPCION_NUEVA ? categoriaInput.value : "");
+    categoriaInput.innerHTML = "";
+    const base = document.createElement("option");
+    base.value = "";
+    base.textContent = "Seleccione una categoría";
+    categoriaInput.appendChild(base);
+    nombres.forEach((n) => {
+      const o = document.createElement("option");
+      o.value = n;
+      o.textContent = n;
+      categoriaInput.appendChild(o);
+    });
+    const nueva = document.createElement("option");
+    nueva.value = OPCION_NUEVA;
+    nueva.textContent = "+ Agregar otra categoría…";
+    categoriaInput.appendChild(nueva);
+    categoriaInput.value = nombres.includes(previa) ? previa : "";
+  }
+
+  async function cargarCategorias() {
+    try {
+      const r = await window.SammyAPI.http("GET", "/admin/insumos/categorias");
+      pintarCategorias(r.items || []);
+    } catch (e) {
+      /* si falla, quedan las 4 predefinidas del HTML */
+    }
+  }
+
+  function abrirNuevaCategoria() {
+    if (!cajaNuevaCategoria) return;
+    cajaNuevaCategoria.classList.remove("oculto");
+    nuevaCategoriaNombre.value = "";
+    nuevaCategoriaNombre.focus();
+  }
+
+  function cerrarNuevaCategoria() {
+    if (!cajaNuevaCategoria) return;
+    cajaNuevaCategoria.classList.add("oculto");
+    nuevaCategoriaNombre.classList.remove("input-error");
+    if (categoriaInput.value === OPCION_NUEVA) categoriaInput.value = "";
+  }
+
+  async function guardarNuevaCategoria() {
+    const nombre = nuevaCategoriaNombre.value.trim().replace(/\s+/g, " ");
+    if (!nombre) {
+      nuevaCategoriaNombre.classList.add("input-error");
+      mostrarMensaje("Escribe el nombre de la nueva categoría.", "error");
+      return;
+    }
+    btnGuardarCategoria.disabled = true;
+    try {
+      const creada = await window.SammyAPI.http("POST", "/admin/insumos/categorias", { nombre });
+      const actuales = Array.from(categoriaInput.options)
+        .map((o) => o.value)
+        .filter((v) => v && v !== OPCION_NUEVA);
+      if (!actuales.includes(creada.nombre)) actuales.push(creada.nombre);
+      actuales.sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" }));
+      pintarCategorias(actuales, creada.nombre);
+      cajaNuevaCategoria.classList.add("oculto");
+      categoriaInput.classList.remove("input-error");
+      mostrarMensaje(`Categoría "${creada.nombre}" lista para usar.`, "exito");
+    } catch (error) {
+      const detalle = error.fields ? Object.values(error.fields).join(" ") : "";
+      nuevaCategoriaNombre.classList.add("input-error");
+      mostrarMensaje(detalle || error.message, "error");
+    } finally {
+      btnGuardarCategoria.disabled = false;
+    }
+  }
+
+  if (categoriaInput) {
+    categoriaInput.addEventListener("change", () => {
+      if (categoriaInput.value === OPCION_NUEVA) abrirNuevaCategoria();
+      else if (cajaNuevaCategoria) cajaNuevaCategoria.classList.add("oculto");
+    });
+    if (btnGuardarCategoria) btnGuardarCategoria.addEventListener("click", guardarNuevaCategoria);
+    if (btnCancelarCategoria) btnCancelarCategoria.addEventListener("click", cerrarNuevaCategoria);
+    if (nuevaCategoriaNombre) {
+      nuevaCategoriaNombre.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); guardarNuevaCategoria(); }
+        if (e.key === "Escape") cerrarNuevaCategoria();
+      });
+    }
+    cargarCategorias();
+  }
+
   function limpiarErroresVisuales() {
     document.querySelectorAll(".input-error").forEach((el) => {
       el.classList.remove("input-error");
@@ -76,6 +177,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function validarFormulario() {
     limpiarErroresVisuales();
     let esValido = true;
+
+    if (categoriaInput && categoriaInput.value === OPCION_NUEVA) {
+      categoriaInput.classList.add("input-error");
+      mostrarMensaje("Escribe y agrega la nueva categoría, o elige una de la lista.", "error");
+      return false;
+    }
 
     const camposObligatorios = [nombreInput, categoriaInput, stockInput, costoInput];
     camposObligatorios.forEach((campo) => {
@@ -254,6 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (stockInput) stockInput.value = 0;
       limpiarErroresVisuales();
       generarSiguienteSKU();
+      if (cajaNuevaCategoria) cajaNuevaCategoria.classList.add("oculto");
       if (mensajeEstado) mensajeEstado.classList.add("oculto");
     });
   }

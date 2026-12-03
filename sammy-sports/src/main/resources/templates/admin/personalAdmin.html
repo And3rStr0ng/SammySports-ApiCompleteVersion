@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/personalAdmin.css">
     <script src="js/personalAdmin.js" defer></script>
     <script src="../js/config.js"></script>
+    <script src="js/exportar.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/guard.js" data-require="admin"></script>
     <link rel="stylesheet" href="css/irTienda.css">
@@ -86,7 +87,7 @@
 
                 <section class="tarjeta">
                     <h3>ADELANTOS REGISTRADOS</h3>
-                    <strong id="totalAdelantos">$0.00</strong>
+                    <strong id="totalAdelantos">$0</strong>
                     <p id="cantidadAdelantos">0 adelantos registrados</p>
                 </section>
             </div>
@@ -107,7 +108,7 @@
 
                         <div class="registrar">
                             <input type="number" id="monto" min="0.01"
-                                   step="0.01" placeholder="0.00" required>
+                                   step="0.01" placeholder="0" required>
                             <button type="submit">Registrar</button>
                         </div>
                     </form>
@@ -115,13 +116,96 @@
                     <div class="caja">
                         <h3>Generar Desprendibles de Pago</h3>
                         <p>Generar desprendibles para el ciclo de nómina actual.</p>
-                        <span class="ciclo">CICLO: DEMOSTRACIÓN</span>
+                        <span class="ciclo">CICLO: PENDIENTE DE PAGO</span>
 
                         <button id="descargarLote" class="btn-pdf">
                             <i class="bi bi-file-earmark-pdf"></i>
                             Descargar PDF por Lote
                         </button>
                     </div>
+                </div>
+            </section>
+
+            <!-- Agregar trabajador y registrar producción -->
+            <section class="modulo bloque-ancho">
+                <h2><i class="bi bi-person-plus-fill"></i> Trabajadores y Producción</h2>
+
+                <div class="modulo-contenido">
+
+                    <form id="formTrabajador" class="caja" novalidate>
+                        <h3>Agregar Nuevo Trabajador</h3>
+
+                        <div class="fila-doble">
+                            <div>
+                                <label for="tNombre">Nombre</label>
+                                <input type="text" id="tNombre" maxlength="80" autocomplete="off" required>
+                            </div>
+                            <div>
+                                <label for="tApellido">Apellido</label>
+                                <input type="text" id="tApellido" maxlength="80" autocomplete="off" required>
+                            </div>
+                        </div>
+
+                        <div class="fila-doble">
+                            <div>
+                                <label for="tOperacion">Operación</label>
+                                <input type="text" id="tOperacion" list="listaOperaciones" maxlength="60"
+                                       placeholder="Ej. Costura" autocomplete="off" required>
+                                <datalist id="listaOperaciones">
+                                    <option value="Corte"></option>
+                                    <option value="Costura"></option>
+                                    <option value="Ensamblaje"></option>
+                                    <option value="Estampación"></option>
+                                    <option value="Bordado"></option>
+                                    <option value="Terminado"></option>
+                                    <option value="Empaque"></option>
+                                </datalist>
+                            </div>
+                            <div>
+                                <label for="tTarifa">Tarifa por unidad ($)</label>
+                                <input type="number" id="tTarifa" min="0" step="0.01" placeholder="0" required>
+                            </div>
+                        </div>
+
+                        <div class="fila-doble">
+                            <div>
+                                <label for="tDocumento">Documento <small>(opcional)</small></label>
+                                <input type="text" id="tDocumento" maxlength="30" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="tTelefono">Teléfono <small>(opcional)</small></label>
+                                <input type="tel" id="tTelefono" maxlength="20" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-caja">
+                            <i class="bi bi-person-plus"></i> Agregar trabajador
+                        </button>
+                    </form>
+
+                    <form id="formProduccion" class="caja" novalidate>
+                        <h3>Registrar Producción (Unidades)</h3>
+
+                        <label for="pTrabajador">Trabajador</label>
+                        <select id="pTrabajador" required></select>
+
+                        <div class="fila-doble">
+                            <div>
+                                <label for="pCantidad">Unidades elaboradas</label>
+                                <input type="number" id="pCantidad" min="1" step="1" placeholder="0" required>
+                            </div>
+                            <div>
+                                <label for="pFecha">Fecha <small>(opcional)</small></label>
+                                <input type="date" id="pFecha">
+                            </div>
+                        </div>
+
+                        <p class="nota-caja">Se cobra con la tarifa actual del trabajador y queda pendiente de pago hasta cerrar el ciclo.</p>
+
+                        <button type="submit" class="btn-caja">
+                            <i class="bi bi-plus-circle"></i> Registrar producción
+                        </button>
+                    </form>
                 </div>
             </section>
         </div>
@@ -144,7 +228,7 @@
                             <th>EMPLEADO</th>
                             <th>OPERACIÓN</th>
                             <th>TARIFA/UNIDAD</th>
-                            <th>UNIDADES<br>(CICLO ACTUAL)</th>
+                            <th>UNIDADES<br>(PENDIENTES)</th>
                             <th>ADELANTOS</th>
                             <th>TOTAL BRUTO</th>
                             <th>ACCIÓN</th>

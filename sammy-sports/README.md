@@ -45,8 +45,9 @@ El admin de V2 queda con contraseña bloqueada hasta que exista el login del bac
 
 ## Estado actual
 - Conectado a MySQL: login/registro/recuperacion, cotizaciones y Pedidos (con pagos).
-- Siguen con datos locales del navegador: Inventario, Insumos, Consumo, Personal, Nomina, Caja,
-  Catalogo admin, Configuracion y Reportes (aun sin API).
+- Conectado tambien: Inventario, Insumos (con categorias propias), Consumo, Personal, Nomina (vista previa),
+  Catalogo admin, Configuracion y Reportes.
+- Siguen con datos locales del navegador: Cierre de caja y Panel de control.
 - Las paginas `cambiocontrasena.html` y `Recuperarcontrasena.html` ya no llevan «n con tilde» (Paso 9.2).
 - No incluye `mvnw`: Spring Tools usa su Maven integrado.
 
@@ -69,3 +70,13 @@ El admin de V2 queda con contraseña bloqueada hasta que exista el login del bac
 - Sigue en `localStorage` (todavía sin API): Cierre de caja, Nómina, Personal y Panel de control. Por eso los gastos
   que se anoten en Cierre de caja **no aparecen aún en Reportes**.
 
+## Personal, categorías de insumo y exportaciones
+
+- **Personal**: se agregan trabajadores (código `SS-###` automático), se registra su producción en unidades y los
+  adelantos; todo queda en `empleados`, `detalleproduccion` y `adelantonomina`. Los que se dan de baja pasan a
+  `INACTIVO` (no se borran). **Nómina** muestra el comprobante de lo pendiente de pago de cada trabajador.
+- **Registro de insumos**: la lista de categorías sale de la base y se puede crear otra con «+ Agregar otra categoría».
+- **Exportar**: cada botón genera su CSV o PDF desde `exportar.js` (sin dependencias). Los PDF se descargan con
+  nombre y fecha, por ejemplo `inventario_sammy_sports_2026-12-03.pdf`.
+- Pendiente: «cerrar ciclo / registrar pago» de nómina. Mientras no exista, la producción de los trabajadores no
+  suma a la nómina de Reportes.

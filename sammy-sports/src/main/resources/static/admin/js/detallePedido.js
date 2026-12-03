@@ -241,7 +241,49 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
 
   btnExportarPDF.addEventListener("click", () => {
-    window.print();
+    const X = window.SammyExport;
+    const money = n => X.dinero(n);
+    const total = num(inputTotal.value);
+    const abonado = num(inputAbono.value);
+    const estadoPago = API.ESTADOS_PAGO[API.derivarPago(total, abonado)];
+    const conteo = (campo) => ["S", "M", "L", "XL"].map(t => String(jugadores.filter(j => j[campo] === t).length));
+
+    X.pdf({
+      archivo: `pedido_${ordenEditando ? ordenEditando.id : "nuevo"}_${X.fechaArchivo()}.pdf`,
+      titulo: ordenEditando ? `Planilla del pedido ${ordenEditando.id}` : "Planilla de pedido (borrador)",
+      subtitulo: inputCliente.value.trim() || "Cliente sin nombre",
+      secciones: [
+        {
+          titulo: "Datos del pedido",
+          resumen: [
+            ["Cliente", inputCliente.value.trim() || "-"],
+            ["Uniforme", inputUniforme.value.trim() || "-"],
+            ["Cantidad de integrantes", String(jugadores.length)],
+            ["Notas", inputNotas.value.trim() || "-"]
+          ]
+        },
+        {
+          titulo: "Pago",
+          resumen: [
+            ["Total a pagar", money(total)],
+            ["Abonado", money(abonado)],
+            ["Saldo pendiente", money(Math.max(total - abonado, 0))],
+            ["Estado de pago", estadoPago]
+          ]
+        },
+        {
+          titulo: "Consolidado de tallas",
+          columnas: ["Prenda", "S", "M", "L", "XL"],
+          filas: [["Camisetas", ...conteo("camiseta")], ["Pantalonetas", ...conteo("pantalon")]]
+        },
+        {
+          titulo: "Integrantes",
+          columnas: ["#", "Nombre", "Número", "Camiseta", "Pantalón", "Posición", "Observaciones"],
+          filas: jugadores.map((j, i) => [String(i + 1), j.nombre || "-", j.numero || "-", j.camiseta, j.pantalon, j.posicion, j.observaciones || "-"])
+        }
+      ]
+    });
+    mostrarAviso("PDF de la planilla generado.");
   });
 
   if (abrirMenuBtn && sidebar) {

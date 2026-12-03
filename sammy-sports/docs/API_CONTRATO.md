@@ -133,6 +133,8 @@ Las rutas de imagen son relativas a la raíz del sitio (`img/...` del proyecto o
 |---|---|
 | `GET /api/admin/insumos` | Materiales activos con `stock` (= suma de movimientos), `estado` Crítico/Adecuado. |
 | `POST /api/admin/insumos` | `{sku?, nombre, categoria, proveedor?, stock, unidad, costo, alertaMinima?}`. Crea el material y su movimiento INICIAL. `sku` se genera si va vacío; 409 `SKU_EXISTS` si se repite. |
+| `GET /api/admin/insumos/categorias` | `{items:[nombres]}`: las 4 predefinidas (Tela, Hilo, Herrajes, Estampación) + las creadas, sin repetir. |
+| `POST /api/admin/insumos/categorias` | `{nombre}` (máx. 100). Si ya existe (sin importar mayúsculas) devuelve la existente. |
 | `DELETE /api/admin/insumos/{sku}` | Lo oculta (no se borra: el historial de consumo y los reportes se conservan). |
 | `GET /api/admin/consumos?fecha=` o `?desde=&hasta=` | Consumos (movimientos tipo CONSUMO). Sin parámetros = hoy. |
 | `POST /api/admin/consumos` | `{sku, cantidad, fecha, pedidoId?, nota?}`. Valida stock (fila bloqueada), guarda el costo unitario del momento. |
@@ -146,3 +148,24 @@ Reglas de los reportes: **Ingresos** = pagos no anulados; **Gastos** = gastos op
 insumos consumidos (al costo guardado en el consumo); **Ganancias** = Ingresos − Gastos. Las compras de material se
 informan aparte y no se suman (evita contar dos veces un insumo comprado y luego consumido).
 
+### Personal y nómina (solo admin)
+
+| Endpoint | Descripción |
+|---|---|
+| `GET /api/admin/personal` | `{items:[{id, nombre, documento, telefono, operacion, tarifa, unidades, bruto, adelantos}], totalAdelantos, cantidadAdelantos}`. `unidades`/`bruto` = producción aún sin pagar; `adelantos` = aprobados sin descontar. |
+| `POST /api/admin/personal` | `{nombre, apellido, operacion, tarifa, documento?, telefono?}`. El código `SS-###` se genera solo. 422 si falta algo o el documento ya existe. |
+| `DELETE /api/admin/personal/{codigo}` | Baja lógica (`INACTIVO`): conserva producción, pedidos y comprobantes. |
+| `POST /api/admin/personal/{codigo}/produccion` | `{cantidad, operacion?, fecha?}`. Guarda `detalleproduccion` con la tarifa vigente. |
+| `POST /api/admin/personal/{codigo}/adelantos` | `{monto}`. Guarda `adelantonomina` como APROBADO. |
+| `GET /api/admin/personal/{codigo}/comprobante` | Lo pendiente de pago: `{productos[], deducciones[], totalIngresos, totalDeducciones, neto}`. |
+| `GET /api/admin/personal/comprobantes` | Lo mismo de todos los activos con algo pendiente (PDF por lote). |
+
+El comprobante es una **vista previa** de lo pendiente: todavía no cierra el ciclo (no crea `comprobantepago`), por eso
+la nómina de Reportes —que lee `comprobantepago`— no refleja esta producción hasta implementar el cierre de pago.
+
+### Exportaciones (frontend)
+
+`static/admin/js/exportar.js` (`window.SammyExport`) genera CSV (BOM UTF-8, comillas, protección contra fórmulas de
+Excel) y PDF reales sin librerías externas. Cada botón exporta los datos de su sección: Inventario (PDF, respeta
+búsqueda y filtro), Consumo, Pedidos, Catálogo y Personal (CSV), Personal (PDF por lote), Nómina (PDF individual),
+Detalle de pedido (PDF de la planilla) y Reportes (CSV, PDF y detalles).

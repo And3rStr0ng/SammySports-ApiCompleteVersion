@@ -250,15 +250,8 @@ $("exportar").addEventListener("click", async () => {
         ...todos.map(c => [c.fecha, c.hora, c.nombre, c.pedidoId || "General", c.cantidad, c.unidad, c.costoUnitario, c.costoTotal, c.nota])
     ];
 
-    const csv = filas.map(f => f.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
-    const enlace = document.createElement("a");
-
-    enlace.href = url;
-    enlace.download = "consumo_materiales_sammy_sports.csv";
-    enlace.click();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (todos.length === 0) return avisar("No hay consumos registrados para exportar.");
+    window.SammyExport.csv("consumo_materiales_sammy_sports_" + window.SammyExport.fechaArchivo() + ".csv", filas);
 });
 
 // ===== Menú en celulares =====

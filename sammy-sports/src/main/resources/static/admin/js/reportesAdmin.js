@@ -253,13 +253,7 @@ $("formGasto").addEventListener("submit", async e => {
 /* ---------------- Descargas CSV (generadas con lo guardado) ---------------- */
 
 function descargarCSV(nombre, filas) {
-    const csv = filas.map(f => f.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" }));
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = nombre;
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.SammyExport.csv(nombre, filas);
 }
 
 const csvResumen = () => descargarCSV(`resumen_mensual_${datos.desde}_a_${datos.hasta}.csv`, [
@@ -329,6 +323,58 @@ $("exportar").onclick = () => {
     avisar("CSV exportado correctamente.");
 };
 $("imprimir").onclick = () => window.print();
+$("exportarPdf").onclick = async () => {
+    if (!datos) return avisar("Aún no hay datos cargados.");
+    const boton = $("exportarPdf");
+    boton.disabled = true;
+    try {
+        const dinero = window.SammyExport.dinero;
+        const [consumos, gastos] = await Promise.all([
+            API.http("GET", `/admin/consumos?desde=${datos.desde}&hasta=${datos.hasta}`),
+            API.http("GET", `/admin/gastos?desde=${datos.desde}&hasta=${datos.hasta}`)
+        ]);
+        const suma = k => datos.meses.reduce((t, m) => t + Number(m[k] || 0), 0);
+        window.SammyExport.pdf({
+            archivo: `reporte_${datos.desde}_a_${datos.hasta}.pdf`,
+            titulo: "Reporte financiero",
+            subtitulo: `Periodo ${datos.desde} a ${datos.hasta}`,
+            horizontal: true,
+            secciones: [
+                {
+                    titulo: "Totales del periodo",
+                    resumen: [
+                        ["Ingresos", dinero(suma("ingresos"))],
+                        ["Gastos totales", dinero(suma("gastos"))],
+                        ["Ganancias", dinero(suma("utilidad"))]
+                    ]
+                },
+                {
+                    titulo: "Resumen mensual",
+                    columnas: ["Mes", "Ingresos", "Gastos operativos", "Nómina", "Insumos consumidos", "Gastos totales", "Ganancias"],
+                    filas: datos.meses.map(m => [m.mes, dinero(m.ingresos), dinero(m.gastosOperativos), dinero(m.nomina),
+                        dinero(m.insumos), dinero(m.gastos), dinero(m.utilidad)])
+                },
+                {
+                    titulo: "Gastos operativos (detalle)",
+                    salto: true,
+                    columnas: ["Fecha", "Concepto", "Categoría", "Monto"],
+                    filas: (gastos.items || []).map(g => [g.fecha, g.concepto, g.categoria, dinero(g.monto)])
+                },
+                {
+                    titulo: "Insumos consumidos (detalle)",
+                    columnas: ["Fecha", "Material", "Pedido", "Cantidad", "Costo total"],
+                    filas: (consumos.items || []).map(c => [c.fecha, c.nombre, c.pedidoId || "General",
+                        c.cantidad + " " + c.unidad, dinero(c.costoTotal)])
+                }
+            ]
+        });
+        avisar("PDF del reporte generado.");
+    } catch (e) {
+        avisar("No se pudo generar el PDF: " + e.message);
+    } finally {
+        boton.disabled = false;
+    }
+};
 $("cierreCaja").onclick = () => (location.href = "cierreCaja.html");
 $("periodo").onchange = () => { verTodos = false; cargar(); };
 

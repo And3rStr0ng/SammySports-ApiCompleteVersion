@@ -1,115 +1,63 @@
-
 // SAMMY SPORTS - COMPROBANTE DE NÓMINA
+// Muestra lo pendiente de pago de un trabajador (producción por destajo - adelantos), desde MySQL.
 
-// Datos de ejemplo del comprobante
-const empleados = [
-    {
-        id: "SS-042",
-        nombre: "Juan Perez",
-        cargo: "Confeccionista de Elite",
-        productos: [
-            { nombre: "Camiseta Titular Oficial 24/25", cantidad: 145, tarifa: 5.50 },
-            { nombre: "Pantaloneta Entrenamiento Pro", cantidad: 210, tarifa: 3.20 },
-            { nombre: "Chaqueta Presentacion Elite", cantidad: 35, tarifa: 12.00 }
-        ],
-        deducciones: [
-            { nombre: "Adelanto Quincenal (05 Oct)", monto: 350 },
-            { nombre: "Aporte Seguridad Social (Ejemplo)", monto: 151.16 }
-        ]
-    },
-    {
-        id: "SS-089",
-        nombre: "Maria Garcia",
-        cargo: "Costura de Camisetas",
-        productos: [
-            { nombre: "Costura de Camisetas", cantidad: 310, tarifa: 2.20 }
-        ],
-        deducciones: []
-    },
-    {
-        id: "SS-102",
-        nombre: "Carlos Lopez",
-        cargo: "Operario de Ensamblaje",
-        productos: [
-            { nombre: "Ensamblaje", cantidad: 850, tarifa: 0.85 }
-        ],
-        deducciones: [
-            { nombre: "Adelanto Inicial (Ejemplo)", monto: 50 }
-        ]
-    }
-];
-
-// Obtener el ID enviado desde Personal
 const parametros = new URLSearchParams(window.location.search);
-const id = parametros.get("id") || "SS-042";
+const idEmpleado = parametros.get("id");
 
-const empleado = empleados.find(e => e.id === id);
+let comprobante = null;
 
-// Formato de dinero
-function dinero(valor) {
-    return "$ " + valor.toFixed(2);
+const dinero = (valor) => window.SammyExport.dinero(valor);
+
+function mostrarAviso(texto) {
+    const caja = document.querySelector(".comprobante");
+    caja.textContent = texto;
+    caja.style.padding = "32px";
+    document.getElementById("imprimir").disabled = true;
+    document.getElementById("descargarPdf").disabled = true;
 }
 
-// Mostrar comprobante
-function mostrarComprobante() {
-    if (!empleado) {
-        document.querySelector(".comprobante").textContent =
-            "No se encontró el empleado seleccionado.";
+async function mostrarComprobante() {
+    if (!idEmpleado) {
+        mostrarAviso("Selecciona un trabajador desde Personal para ver su comprobante.");
         return;
     }
 
-    // Datos del empleado
-    document.getElementById("nombreEmpleado").textContent = empleado.nombre;
-    document.getElementById("idEmpleado").textContent = empleado.id;
-    document.getElementById("cargoEmpleado").textContent = empleado.cargo;
+    try {
+        comprobante = await window.SammyAPI.http("GET", "/admin/personal/" + encodeURIComponent(idEmpleado) + "/comprobante");
+    } catch (error) {
+        mostrarAviso(error.status === 404
+            ? "No se encontró el empleado seleccionado."
+            : (error.message || "No fue posible cargar el comprobante."));
+        return;
+    }
+
+    document.getElementById("nombreEmpleado").textContent = comprobante.nombre;
+    document.getElementById("idEmpleado").textContent = comprobante.id;
+    document.getElementById("cargoEmpleado").textContent = comprobante.cargo;
+    document.getElementById("periodo").textContent =
+        "Pendiente de pago al " + new Date().toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
 
     // Ingresos por producción
     const tabla = document.getElementById("tablaIngresos");
-    let totalIngresos = 0;
-
-    empleado.productos.forEach(producto => {
-        const subtotal = producto.cantidad * producto.tarifa;
-        totalIngresos += subtotal;
-
+    tabla.innerHTML = "";
+    (comprobante.productos || []).forEach((producto) => {
         const fila = tabla.insertRow();
-
         fila.insertCell().textContent = producto.nombre;
         fila.insertCell().textContent = producto.cantidad;
         fila.insertCell().textContent = dinero(producto.tarifa);
-        fila.insertCell().textContent = dinero(subtotal);
+        fila.insertCell().textContent = dinero(producto.subtotal);
     });
-
-    // Deducciones del ejemplo
-    const deducciones = [...empleado.deducciones];
-
-    // Adelantos nuevos registrados en Personal
-    let adelantosGuardados = [];
-
-    try {
-        const datos = JSON.parse(localStorage.getItem("adelantosSammy"));
-        if (Array.isArray(datos)) {
-            adelantosGuardados = datos;
-        }
-    } catch (error) {
-        adelantosGuardados = [];
+    if (!comprobante.productos || comprobante.productos.length === 0) {
+        const fila = tabla.insertRow();
+        const celda = fila.insertCell();
+        celda.colSpan = 4;
+        celda.textContent = "Sin producción pendiente de pago. Regístrala en Personal.";
     }
 
-    adelantosGuardados
-        .filter(a => a.empleadoId === empleado.id)
-        .forEach(a => {
-            deducciones.push({
-                nombre: "Adelanto Registrado",
-                monto: Number(a.monto) || 0
-            });
-        });
-
-    // Mostrar deducciones
+    // Deducciones y adelantos
     const lista = document.getElementById("listaDeducciones");
-    let totalDeducciones = 0;
-
-    deducciones.forEach(deduccion => {
-        totalDeducciones += deduccion.monto;
-
+    lista.innerHTML = "";
+    (comprobante.deducciones || []).forEach((deduccion) => {
         const fila = document.createElement("div");
         fila.className = "deduccion-fila";
 
@@ -123,25 +71,30 @@ function mostrarComprobante() {
         fila.append(nombre, monto);
         lista.appendChild(fila);
     });
-
-    if (deducciones.length === 0) {
+    if (!comprobante.deducciones || comprobante.deducciones.length === 0) {
         lista.textContent = "No hay deducciones registradas.";
     }
 
-    // Calcular el neto a pagar
-    const neto = totalIngresos - totalDeducciones;
-
-    document.getElementById("totalBruto").textContent = dinero(totalIngresos);
-    document.getElementById("resumenIngresos").textContent = dinero(totalIngresos);
-    document.getElementById("resumenDeducciones").textContent =
-        "-" + dinero(totalDeducciones);
-    document.getElementById("netoPagar").textContent = dinero(neto);
+    document.getElementById("totalBruto").textContent = dinero(comprobante.totalIngresos);
+    document.getElementById("resumenIngresos").textContent = dinero(comprobante.totalIngresos);
+    document.getElementById("resumenDeducciones").textContent = "-" + dinero(comprobante.totalDeducciones);
+    document.getElementById("netoPagar").textContent = dinero(comprobante.neto);
 }
 
-// Imprimir o guardar como PDF
+// Descargar el comprobante como PDF real
+document.getElementById("descargarPdf").addEventListener("click", function () {
+    if (!comprobante) return;
+    window.SammyExport.pdf({
+        archivo: "comprobante_" + comprobante.id + "_" + window.SammyExport.fechaArchivo() + ".pdf",
+        titulo: "Comprobante de pago",
+        subtitulo: "Sammy Sports · División de Manufactura y Producción",
+        secciones: window.SammyExport.seccionesComprobante(comprobante, false)
+    });
+});
+
+// Imprimir en papel
 document.getElementById("imprimir").addEventListener("click", function () {
     window.print();
 });
 
-// Iniciar
 mostrarComprobante();

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/nominaAdmin.css">
     <script src="js/nominaAdmin.js" defer></script>
     <script src="../js/config.js"></script>
+    <script src="js/exportar.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/guard.js" data-require="admin"></script>
     <link rel="stylesheet" href="css/irTienda.css">
@@ -81,10 +82,17 @@
                     Volver a Lista de Personal
                 </a>
 
-                <button id="imprimir">
-                    <i class="bi bi-printer-fill"></i>
-                    Imprimir / Descargar PDF
-                </button>
+                <div class="acciones-derecha">
+                    <button id="descargarPdf">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                        Descargar PDF
+                    </button>
+
+                    <button id="imprimir">
+                        <i class="bi bi-printer-fill"></i>
+                        Imprimir
+                    </button>
+                </div>
             </div>
 
             <!-- Comprobante -->
@@ -101,7 +109,7 @@
                         <h2>Comprobante de Pago</h2>
                         <div class="periodo">
                             <span>PERIODO DE LIQUIDACIÓN</span>
-                            <strong>1 - 15 Octubre 2026</strong>
+                            <strong id="periodo">Pendiente de pago</strong>
                         </div>
                     </div>
                 </div>
@@ -148,7 +156,7 @@
 
                     <div class="total-ingresos">
                         <span>Total Ingresos Brutos</span>
-                        <strong id="totalBruto">$0.00</strong>
+                        <strong id="totalBruto">$0</strong>
                     </div>
                 </section>
 
@@ -173,25 +181,25 @@
                     <div class="resumen-pago">
                         <div>
                             <span>Total Ingresos</span>
-                            <strong id="resumenIngresos">$0.00</strong>
+                            <strong id="resumenIngresos">$0</strong>
                         </div>
 
                         <div>
                             <span>Total Deducciones</span>
-                            <strong id="resumenDeducciones" class="rojo">$0.00</strong>
+                            <strong id="resumenDeducciones" class="rojo">$0</strong>
                         </div>
 
                         <hr>
 
                         <div class="neto">
                             <strong>Neto a Pagar</strong>
-                            <strong id="netoPagar">$0.00</strong>
+                            <strong id="netoPagar">$0</strong>
                         </div>
                     </div>
                 </div>
 
                 <footer class="pie-comprobante">
-                    Documento de demostración generado por SAMMY SPORTS
+                    Documento generado por SAMMY SPORTS
                 </footer>
 
             </section>

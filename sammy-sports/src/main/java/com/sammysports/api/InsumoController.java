@@ -41,6 +41,27 @@ public class InsumoController {
         return insumos.crear(body, SesionUsuario.idActual(req));
     }
 
+    /** Próximo código libre (cuenta también los insumos eliminados). */
+    @GetMapping("/insumos/siguiente-sku")
+    public Map<String, Object> siguienteSku() {
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("sku", insumos.siguienteSku());
+        return r;
+    }
+
+    /* ---- Categorías de insumo ---- */
+
+    @GetMapping("/insumos/categorias")
+    public Map<String, Object> categorias() {
+        return items(insumos.listarCategorias());
+    }
+
+    @PostMapping("/insumos/categorias")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Object> crearCategoria(@RequestBody Map<String, Object> body) {
+        return insumos.crearCategoria(body);
+    }
+
     @DeleteMapping("/insumos/{sku}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable String sku) {

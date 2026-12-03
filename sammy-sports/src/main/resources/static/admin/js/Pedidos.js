@@ -292,14 +292,8 @@ document.addEventListener('DOMContentLoaded', () => {
       p.id, p.cliente, `${p.uniforme} (x${p.cantidadIntegrantes})`, p.fechaLimite, p.confeccionista,
       ESTADOS[p.estado], ESTADOS_PAGO[p.estadoPago], p.total, p.abonado, saldoDe(p)
     ]);
-    const csv = [cab, ...filas]
-      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-    a.download = 'pedidos.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    if (!filas.length) return avisar('No hay pedidos para exportar.');
+    window.SammyExport.csv('pedidos_sammy_sports_' + window.SammyExport.fechaArchivo() + '.csv', [cab, ...filas]);
     avisar('CSV exportado');
   });
 

@@ -338,14 +338,7 @@ document.getElementById("exportar").onclick = function () {
         ...productos.map(p => [p.code, p.name, p.category.name, p.price,
             p.available ? "En Stock" : "Sin Stock", p.active ? "Visible" : "Oculto", p.description])
     ];
-    const csv = filas.map(f => f.map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
-    const archivo = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(archivo);
-    const enlace = document.createElement("a");
-    enlace.href = url;
-    enlace.download = "catalogo_sammy_sports.csv";
-    enlace.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    window.SammyExport.csv("catalogo_sammy_sports_" + window.SammyExport.fechaArchivo() + ".csv", filas);
 };
 
 /* ---------------- Menú móvil y arranque ---------------- */

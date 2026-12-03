@@ -47,6 +47,64 @@ public class InsumoService {
     private final PedidoRepository pedidos;
     private final UsuarioRepository usuarios;
 
+    /**
+     * Siguiente INS-### = mayor número usado + 1, contando también los insumos eliminados (ocultos),
+     * porque su código sigue en la base y no debe reutilizarse.
+     */
+    @Transactional(readOnly = true)
+    public String siguienteSku() {
+        int max = 0;
+        for (String c : materiales.todosLosCodigos()) {
+            if (c != null && c.matches("INS-\\d{1,8}")) {
+                max = Math.max(max, Integer.parseInt(c.substring(4)));
+            }
+        }
+        String sku = String.format("INS-%03d", max + 1);
+        while (materiales.existsByCodigo(sku)) {
+            sku = String.format("INS-%03d", ++max + 1);
+        }
+        return sku;
+    }
+
+    /* ---------------------------- Categorías ---------------------------- */
+
+    private static final List<String> CATEGORIAS_BASE = List.of("Tela", "Hilo", "Herrajes", "Estampación");
+
+    /** Categorías predefinidas + las que ya existen en la base (sin repetir, orden alfabético). */
+    @Transactional(readOnly = true)
+    public List<String> listarCategorias() {
+        java.util.TreeMap<String, String> r = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (String base : CATEGORIAS_BASE) {
+            r.put(base, base);
+        }
+        for (CategoriaMaterial c : categorias.findAll()) {
+            r.putIfAbsent(c.getNombreCategoria(), c.getNombreCategoria());
+        }
+        return new ArrayList<>(r.values());
+    }
+
+    /** Crea una categoría nueva; si ya existe (sin importar mayúsculas) devuelve la existente. */
+    @Transactional
+    public Map<String, Object> crearCategoria(Map<String, Object> d) {
+        String nombre = Entradas.texto(d.get("nombre"));
+        Map<String, String> err = new LinkedHashMap<>();
+        if (nombre == null || nombre.isEmpty()) {
+            err.put("nombre", "Escribe el nombre de la categoría.");
+        } else if (nombre.length() > 100) {
+            err.put("nombre", "Máximo 100 caracteres.");
+        }
+        if (!err.isEmpty()) {
+            throw ApiException.invalido(err);
+        }
+        String base = CATEGORIAS_BASE.stream().filter(c -> c.equalsIgnoreCase(nombre)).findFirst().orElse(null);
+        String nombreFinal = base != null ? base : nombre;
+        CategoriaMaterial cat = categorias.findByNombreCategoriaIgnoreCase(nombreFinal)
+                .orElseGet(() -> categorias.save(CategoriaMaterial.builder().nombreCategoria(nombreFinal).build()));
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("nombre", cat.getNombreCategoria());
+        return r;
+    }
+
     /* ------------------------------ Insumos ------------------------------ */
 
     @Transactional(readOnly = true)
@@ -107,10 +165,7 @@ public class InsumoService {
         }
 
         if (sku == null || sku.isEmpty()) {
-            int n = (int) materiales.count() + 1;
-            do {
-                sku = String.format("INS-%03d", n++);
-            } while (materiales.existsByCodigo(sku));
+            sku = siguienteSku();
         } else if (materiales.existsByCodigo(sku)) {
             throw new ApiException(HttpStatus.CONFLICT, "Ya existe un insumo con el código " + sku + ".", "SKU_EXISTS",
                     Map.of("sku", "Código repetido."));

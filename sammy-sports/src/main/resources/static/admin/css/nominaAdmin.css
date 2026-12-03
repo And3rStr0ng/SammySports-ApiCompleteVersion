@@ -142,7 +142,14 @@ body {
     margin-right: 8px;
 }
 
-#imprimir {
+.acciones-derecha {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+#imprimir,
+#descargarPdf {
     background: #0046d5;
     color: white;
     border: none;
@@ -485,4 +492,10 @@ td:not(:first-child) {
     .resultado {
         break-inside: avoid;
     }
+}
+
+#imprimir {
+    background: white;
+    color: #0046d5;
+    border: 2px solid #0046d5;
 }
