@@ -366,3 +366,28 @@ textarea {
         grid-template-columns: 1fr;
     }
 }
+
+/* Avisos visibles y campos con error */
+.toast-config {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 3000;
+    max-width: 360px;
+    padding: 13px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px #00000026;
+    color: white;
+    transition: opacity 0.3s;
+}
+
+.toast-ok { background: #1b7f4b; }
+.toast-error { background: #b3261e; }
+.toast-oculto { opacity: 0; pointer-events: none; }
+
+.campo-error {
+    border-color: #c62828 !important;
+    background: #fff5f5 !important;
+}

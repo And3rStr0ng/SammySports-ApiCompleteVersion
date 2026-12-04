@@ -15,7 +15,32 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   window.addEventListener('sammy:session-expired', login);
 
-  var u = S.get();
+  // Perfil del menú lateral (nombre + foto). Se pinta al instante con lo último conocido
+  // y se refresca con lo guardado en MySQL, así un cambio en Configuración se ve en todo el panel.
+  var CLAVE_PERFIL = 'sammy_perfil_admin';
   var nombre = document.querySelector('.sidebar-profile h3');
+  var foto = document.querySelector('.sidebar-profile img');
+  var porDefecto = foto ? foto.getAttribute('src') : '';
+
+  function pintarPerfil(p) {
+    if (!p) return;
+    if (nombre && p.nombre) nombre.textContent = p.nombre;
+    if (foto) foto.src = p.foto ? new URL(p.foto, C.ROOT).href : porDefecto;
+  }
+  window.SammyPerfil = {
+    pintar: function (p) {
+      pintarPerfil(p);
+      try { sessionStorage.setItem(CLAVE_PERFIL, JSON.stringify(p)); } catch (_) {}
+    }
+  };
+
+  var u = S.get();
   if (u && nombre && u.name) nombre.textContent = u.name;
+  try { pintarPerfil(JSON.parse(sessionStorage.getItem(CLAVE_PERFIL))); } catch (_) {}
+
+  if (window.SammyAPI && (nombre || foto)) {
+    window.SammyAPI.http('GET', '/admin/configuracion').then(function (cfg) {
+      window.SammyPerfil.pintar({ nombre: cfg.nombre, foto: cfg.foto || '' });
+    }).catch(function () { /* sin sesión de admin: no se toca el menú */ });
+  }
 });

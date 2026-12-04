@@ -31,6 +31,11 @@ async function mostrarComprobante() {
         return;
     }
 
+    // NIT de la empresa: sale de Configuración (si ya se guardó)
+    window.SammyAPI.http("GET", "/admin/configuracion").then(cfg => {
+        if (cfg && cfg.nit) document.getElementById("nitEmpresa").textContent = cfg.nit;
+    }).catch(() => {});
+
     document.getElementById("nombreEmpleado").textContent = comprobante.nombre;
     document.getElementById("idEmpleado").textContent = comprobante.id;
     document.getElementById("cargoEmpleado").textContent = comprobante.cargo;

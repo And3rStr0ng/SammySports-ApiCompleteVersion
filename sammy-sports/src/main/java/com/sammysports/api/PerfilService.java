@@ -89,8 +89,15 @@ public class PerfilService {
         if (telefono != null) {
             telefono = telefono.replaceAll("[\\s()-]", "");
         }
-        if (telefono != null && !telefono.isEmpty() && !TELEFONO.matcher(telefono).matches()) {
-            err.put("telefono", "Usa el formato internacional, por ejemplo +573001234567.");
+        if (telefono != null && !telefono.isEmpty()) {
+            if (telefono.matches("\\d{10}")) {
+                telefono = "+57" + telefono;               // 3001234567 -> +573001234567
+            } else if (telefono.matches("57\\d{10}")) {
+                telefono = "+" + telefono;                 // 573001234567 -> +573001234567
+            }
+            if (!TELEFONO.matcher(telefono).matches()) {
+                err.put("telefono", "Teléfono no válido. Ejemplos: 3001234567 o +573001234567.");
+            }
         }
         String idioma = Entradas.texto(d.get("idioma"));
         if (idioma != null && !idioma.isEmpty() && !IDIOMAS.contains(idioma)) {

@@ -19,6 +19,35 @@ const API = window.SammyAPI;
 
 const urlFoto = ruta => (ruta ? "/" + ruta : fotoPredeterminada);
 
+// Aviso visible (arriba a la derecha) además de la línea del final de la página
+let temporizadorAviso = null;
+function avisar(texto, esError) {
+    mensaje.textContent = texto;
+    let toast = document.getElementById("toastConfig");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toastConfig";
+        toast.setAttribute("role", "status");
+        document.body.appendChild(toast);
+    }
+    toast.textContent = texto;
+    toast.className = "toast-config " + (esError ? "toast-error" : "toast-ok");
+    clearTimeout(temporizadorAviso);
+    temporizadorAviso = setTimeout(() => toast.classList.add("toast-oculto"), esError ? 7000 : 3500);
+}
+
+// Marca en rojo los campos que el servidor rechazó
+function marcarCampos(fields) {
+    document.querySelectorAll(".campo-error").forEach(el => el.classList.remove("campo-error"));
+    Object.keys(fields || {}).forEach(k => {
+        const el = document.getElementById(k === "dosFactores" ? "dosFactores" : k);
+        if (el) el.classList.add("campo-error");
+    });
+    const primero = document.querySelector(".campo-error");
+    if (primero && primero.scrollIntoView) primero.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+formulario.addEventListener("input", e => e.target.classList && e.target.classList.remove("campo-error"));
+
 // Leer los datos actuales del formulario
 function obtenerDatos() {
     const datos = {};
@@ -58,7 +87,7 @@ async function cargarConfiguracion() {
         guardados = await API.http("GET", "/admin/configuracion");
         mostrarDatos(guardados);
     } catch (error) {
-        mensaje.textContent = "No se pudo cargar la configuración: " + error.message;
+        avisar("No se pudo cargar la configuración: " + error.message, true);
     }
 }
 
@@ -69,17 +98,17 @@ fotoArchivo.addEventListener("change", async function () {
     if (!archivo) return;
 
     if (!archivo.type.startsWith("image/")) {
-        mensaje.textContent = "Selecciona un archivo de imagen.";
+        avisar("Selecciona un archivo de imagen.", true);
         return;
     }
 
     if (archivo.size > 2 * 1024 * 1024) {
-        mensaje.textContent = "La imagen debe pesar menos de 2 MB.";
+        avisar("La imagen debe pesar menos de 2 MB.", true);
         return;
     }
 
     try {
-        mensaje.textContent = "Subiendo foto…";
+        avisar("Subiendo foto…");
         const datos = new FormData();
         datos.append("archivo", archivo);
         const res = await fetch("/api/admin/imagenes", { method: "POST", body: datos, credentials: "same-origin" });
@@ -87,9 +116,9 @@ fotoArchivo.addEventListener("change", async function () {
         if (!res.ok) throw new Error((cuerpo && cuerpo.message) || "No se pudo subir la foto.");
         fotoRuta = cuerpo.path;
         fotoVista.src = urlFoto(fotoRuta);
-        mensaje.textContent = "Foto lista. Pulsa «Guardar Cambios» para conservarla.";
+        avisar("Foto lista. Pulsa «Guardar Cambios» para conservarla.");
     } catch (error) {
-        mensaje.textContent = error.message;
+        avisar(error.message, true);
     } finally {
         fotoArchivo.value = "";
     }
@@ -119,15 +148,19 @@ formulario.addEventListener("submit", async function (e) {
         guardados = r;
         mostrarDatos(r);
         actualizarSesion(r.usuario || {});
+        marcarCampos(null);
+        // El menú lateral de esta y de las demás páginas toma el nombre y la foto guardados
+        if (window.SammyPerfil) window.SammyPerfil.pintar({ nombre: r.nombre, foto: r.foto || "" });
 
         document.getElementById("actual").value = "";
         document.getElementById("nueva").value = "";
-        mensaje.textContent = r.claveCambiada
+        avisar(r.claveCambiada
             ? "Configuración guardada. Tu contraseña fue actualizada."
-            : "Configuración guardada correctamente.";
+            : "Configuración guardada correctamente.");
     } catch (error) {
         const detalle = error.fields ? Object.values(error.fields).join(" ") : "";
-        mensaje.textContent = detalle || error.message;
+        marcarCampos(error.fields);
+        avisar(detalle || error.message || "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.", true);
     } finally {
         if (boton) boton.disabled = false;
     }
@@ -147,7 +180,8 @@ document.getElementById("cancelar").addEventListener("click", function () {
     document.getElementById("nueva").value = "";
     fotoArchivo.value = "";
 
-    mensaje.textContent = "Cambios cancelados.";
+    marcarCampos(null);
+    avisar("Cambios cancelados.");
 });
 
 // Menú en celulares

@@ -89,17 +89,17 @@
                             <div class="dos-columnas">
                                 <div>
                                     <label for="nombre">Nombre Completo</label>
-                                    <input id="nombre" type="text" value="Sammy Admin" required>
+                                    <input id="nombre" type="text" maxlength="150" placeholder="Nombre completo" required>
                                 </div>
 
                                 <div>
                                     <label for="telefono">Teléfono</label>
-                                    <input id="telefono" type="tel" value="+57 300 123 4567">
+                                    <input id="telefono" type="tel" maxlength="25" placeholder="+57 300 123 4567">
                                 </div>
                             </div>
 
                             <label for="correo">Correo Electrónico</label>
-                            <input id="correo" type="email" value="admin@sammysports.com" required>
+                            <input id="correo" type="email" maxlength="100" placeholder="correo@ejemplo.com" required>
                         </div>
                     </div>
                 </section>
@@ -119,7 +119,7 @@
                     <div class="opcion-2fa">
                         <div>
                             <strong>Autenticación 2FA</strong>
-                            <small>Recomendado · Demostración visual</small>
+                            <small>Se guarda tu preferencia</small>
                         </div>
                         <input type="checkbox" id="dosFactores" checked
                                aria-label="Autenticación 2FA de demostración">
@@ -165,14 +165,13 @@
                     <h2><i class="bi bi-building naranja"></i> Info Empresa</h2>
 
                     <label for="nit">NIT / ID Fiscal</label>
-                    <input type="text" id="nit" value="900.123.456-7">
+                    <input type="text" id="nit" maxlength="40" placeholder="900.123.456-7">
 
                     <label for="representante">Representante Legal</label>
-                    <input type="text" id="representante" value="Samuel Deportes">
+                    <input type="text" id="representante" maxlength="120" placeholder="Representante legal">
 
                     <label for="direccion">Dirección Principal</label>
-                    <textarea id="direccion" rows="3">Av. Deportiva #45-67, Zona Industrial
-Bogotá, Colombia</textarea>
+                    <textarea id="direccion" rows="3" maxlength="300" placeholder="Dirección principal de la empresa"></textarea>
                 </section>
             </div>
 
